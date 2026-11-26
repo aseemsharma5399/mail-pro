@@ -1,0 +1,27 @@
+appId: com.mailstudiopro.app
+productName: Mail Studio Pro
+copyright: Copyright © 2026 Mail Studio Pro
+directories:
+  output: release/${version}
+  buildResources: build
+files:
+  - out/**/*
+  - package.json
+  - "!**/*.map"
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.ico
+  artifactName: MailStudioPro-Setup-${version}-x64.${ext}
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Mail Studio Pro
+  uninstallDisplayName: Mail Studio Pro
+  # Keep the user's database in %APPDATA% when uninstalling or upgrading.
+  deleteAppDataOnUninstall: false
