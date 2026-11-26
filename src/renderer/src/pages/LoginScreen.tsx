@@ -42,7 +42,7 @@ export function LoginScreen({ status, onSignedIn }: { status: LicenseStatus; onS
       <form className="login-card card" onSubmit={submit}>
         <div className={`login-icon ${blocked ? 'tone-danger' : 'tone-accent'}`}>{blocked ? <ShieldAlert size={26} /> : <Lock size={26} />}</div>
         <h1>{title}</h1>
-        <p className="muted">{status.lockReason === 'sign_in' ? 'Enter the licence key you received. You stay signed in for 24 hours.' : status.message}</p>
+        <p className="muted">{status.lockReason === 'sign_in' ? 'Enter your licence key. You stay signed in until you close the app (at most 24 hours).' : status.message}</p>
         {status.lockReason === 'session_ended' && status.sendingAllowed && (
           <p className="login-note">
             <Send size={14} /> Campaigns that were already sending carry on in the background.

@@ -422,7 +422,7 @@ export function SettingsPage() {
                       ? license.message
                       : license.locked
                         ? license.message
-                        : `${license.offline ? 'Signed in offline' : 'Signed in'} until ${license.sessionExpiresAt ? formatDateTime(license.sessionExpiresAt) : '—'}. You will be asked for your key again after that.`}
+                        : `${license.offline ? 'Signed in offline' : 'Signed in'} until ${license.sessionExpiresAt ? formatDateTime(license.sessionExpiresAt) : '—'}, or until you close the app. You will be asked for your key again after that.`}
                   </div>
                 </div>
               </div>

@@ -6,7 +6,8 @@ import { createHash, createPublicKey, verify as verifySig, type KeyObject } from
 //   (active, not past its end date, locked to this PC) and returns a session signed with the
 //   server's Ed25519 key. The app holds only the public key, so sessions cannot be forged or
 //   extended by editing files. The key itself is never stored on the PC.
-// - A session lasts 24 hours; then the app locks and asks for the key again.
+// - A session lasts until the app is closed, and at most 24 hours; then the app locks and asks for
+//   the key again. Every app start begins signed out (also after a crash or a power cut).
 // - If the server cannot be reached at sign-in, the key is checked against a local verifier
 //   and the last good session is extended once, until 24 hours after it ended.
 // - Every few minutes the app asks the server whether the key is still active. Deactivated,
@@ -66,6 +67,8 @@ const K_SESSION = 'licence_session'
 const K_VERIFIER = 'licence_verifier'
 const K_BLOCK = 'licence_block'
 const K_GRACE = 'licence_grace_until'
+/** '1' = signed out because the app was closed / restarted (the last session is kept only for the offline allowance). */
+const K_CLOSED = 'licence_closed'
 const GRACE_MS = 24 * 3600_000
 
 export class LicenceError extends Error {
@@ -157,6 +160,8 @@ export class LoginGate {
       return { ...base, locked: true, reason: 'expired', message: `This licence key expired on ${s.p.end}. Contact your supplier to renew it.`, sessionExpiresAt: null, sendingAllowed: false }
     }
     if (!s) return { ...base, locked: true, reason: 'sign_in', message: 'Sign in with your licence key.', sessionExpiresAt: null, sendingAllowed: false }
+    // Closed and reopened: sign in again; nothing is sent until then.
+    if (this.o.store.get(K_CLOSED) === '1') return { ...base, locked: true, reason: 'sign_in', message: 'Sign in with your licence key.', sessionExpiresAt: null, sendingAllowed: false }
     const now = this.now()
     const grace = Number(this.o.store.get(K_GRACE) ?? 0)
     if (now < s.p.exp * 1000) {
@@ -220,8 +225,18 @@ export class LoginGate {
     this.o.store.set(K_VERIFIER, this.verifier(key))
     this.o.store.set(K_BLOCK, '')
     this.o.store.set(K_GRACE, '0')
+    this.o.store.set(K_CLOSED, '0')
     this.changed()
     return this.status()
+  }
+
+  /**
+   * Call once when the app starts: every start begins signed out, so closing the app (or a crash,
+   * or a power cut) always means signing in again.
+   */
+  newAppSession(): void {
+    if (this.o.store.get(K_SESSION)) this.o.store.set(K_CLOSED, '1')
+    this.o.store.set(K_GRACE, '0')
   }
 
   /** Server unreachable: allow one extra 24 hours on the last good session, for the same key. */
@@ -238,6 +253,7 @@ export class LoginGate {
       )
     }
     this.o.store.set(K_GRACE, String(until))
+    this.o.store.set(K_CLOSED, '0')
     this.changed()
     return this.status()
   }

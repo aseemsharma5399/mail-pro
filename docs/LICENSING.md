@@ -7,8 +7,9 @@ Installed copies of Mail Studio Pro must be signed in with a **licence key** iss
 1. On start the app shows **Sign in to Mail Studio Pro** and asks for the licence key (`MSP-XXXXX-XXXXX-XXXXX-XXXXX`).
 2. The key is checked by the licence server.
    - **Each key works on one PC.** The first successful sign-in locks the key to that PC; on any other PC it is refused ("already in use on another PC").
-3. A sign-in lasts **24 hours**. After that the app is locked again and the key must be entered again.
-   - Campaigns that were already sending **keep sending in the background** while it is locked.
+3. A sign-in lasts **until the app is closed**, and at most **24 hours**. Closing the app (or a crash or power cut) signs out: every time it is opened, it asks for the key again. If it stays open for 24 hours, it locks and asks again.
+   - Locked after 24 hours with the app still open: campaigns that were already sending **keep sending in the background**.
+   - Reopened: nothing is sent until the key is entered. Then running campaigns continue where they stopped.
    - Work that was open (for example a template being edited) is still there after signing in again.
 4. Every 5 minutes the app asks the server whether the key is still valid. If you **deactivate** the key, give it an **end date** that has passed, or **reset its PC**, the app locks at its next check and **sending stops**.
 5. If the server cannot be reached at sign-in, the same key is accepted offline once, until 24 hours after the last sign-in ended. A key that was never signed in on this PC needs the server.

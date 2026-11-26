@@ -29,7 +29,7 @@ Mail Studio Pro sends email campaigns to people who have agreed to hear from you
 
 **Uninstalling:** Windows Settings → Apps → Mail Studio Pro → Uninstall. Your data in `%APPDATA%\Mail Studio Pro\` is kept, so reinstalling brings everything back. Delete that folder yourself to remove it for good.
 
-**Signing in.** Mail Studio Pro asks for your **licence key** when it starts, and again every 24 hours. Each key works on one PC. If it says the key is already in use on another PC, deactivated or expired, contact your supplier. Campaigns that are already sending keep going while the sign-in screen is showing. **Lock** (bottom of the sidebar) locks the app straight away.
+**Signing in.** Mail Studio Pro asks for your **licence key** every time it is opened, and again after 24 hours if it stays open. Each key works on one PC. If it says the key is already in use on another PC, deactivated or expired, contact your supplier. Campaigns that are already sending keep going while the sign-in screen is showing. **Lock** (bottom of the sidebar) locks the app straight away.
 
 ## 2. Quick start
 

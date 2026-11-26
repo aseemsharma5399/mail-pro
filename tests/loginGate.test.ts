@@ -203,3 +203,49 @@ describe('licence key login', () => {
     expect(g.signOut().locked).toBe(true)
   })
 })
+
+describe('closing the app signs out', () => {
+  /** Simulates closing and reopening the app (or a crash / power cut): same data on disk, new process. */
+  function reopen(store: GateStore) {
+    const g = gate(store)
+    g.newAppSession()
+    return g
+  }
+
+  it('asks for the key again after the app is closed and reopened, even within the 24 hours', async () => {
+    const store = memStore()
+    await gate(store).login(KEY)
+    clock += 10 * 60_000 // 10 minutes later
+    const g = reopen(store)
+    expect(g.status()).toMatchObject({ locked: true, reason: 'sign_in', sendingAllowed: false })
+    expect((await g.login(KEY)).locked).toBe(false)
+    expect(g.status().sendingAllowed).toBe(true)
+  })
+
+  it('a reopen with nothing signed in before simply shows the sign-in', () => {
+    const g = reopen(memStore())
+    expect(g.status()).toMatchObject({ locked: true, reason: 'sign_in' })
+  })
+
+  it('server down when reopening: the same key still works within the offline allowance', async () => {
+    const store = memStore()
+    await gate(store).login(KEY)
+    clock += 2 * HOUR
+    online = false
+    const g = reopen(store)
+    expect(g.status().locked).toBe(true)
+    await expect(g.login(KEY2)).rejects.toMatchObject({ code: 'offline' })
+    expect(await g.login(KEY)).toMatchObject({ locked: false, sendingAllowed: true })
+    clock += 47 * HOUR // 49 h after the first sign-in: past the 24 hours plus the offline day
+    expect(g.status().locked).toBe(true)
+  })
+
+  it('a key deactivated while the app was closed is refused at the next sign-in', async () => {
+    const store = memStore()
+    await gate(store).login(KEY)
+    licences[0].status = 'deactivated'
+    const g = reopen(store)
+    await expect(g.login(KEY)).rejects.toMatchObject({ code: 'deactivated' })
+    expect(g.status()).toMatchObject({ locked: true, reason: 'deactivated', sendingAllowed: false })
+  })
+})

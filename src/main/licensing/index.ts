@@ -91,6 +91,8 @@ export function initLicensing(onChange: () => void): void {
     appVersion: app.getVersion(),
     store: { get: (k) => getInternal(k), set: (k, v) => setInternal(k, v) }
   })
+  // Closing the app signs out: every start asks for the key again.
+  gate.newAppSession()
   gate.onChange(onChange)
   const check = () => {
     void gate?.check().catch((err) => log.warn('Licence check failed', err))
