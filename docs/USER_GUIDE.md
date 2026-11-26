@@ -29,6 +29,8 @@ Mail Studio Pro sends email campaigns to people who have agreed to hear from you
 
 **Uninstalling:** Windows Settings → Apps → Mail Studio Pro → Uninstall. Your data in `%APPDATA%\Mail Studio Pro\` is kept, so reinstalling brings everything back. Delete that folder yourself to remove it for good.
 
+**Signing in.** Mail Studio Pro asks for your **licence key** when it starts, and again every 24 hours. Each key works on one PC. If it says the key is already in use on another PC, deactivated or expired, contact your supplier. Campaigns that are already sending keep going while the sign-in screen is showing. **Lock** (bottom of the sidebar) locks the app straight away.
+
 ## 2. Quick start
 
 1. **SMTP Accounts → Add account.** Pick your provider, follow the guidance on the right, and click **Test connection**. Then send yourself a test email.
@@ -185,6 +187,7 @@ Backups made by an older version are upgraded automatically. A backup from a new
 | **Emails go to spam** | Out of the app's control, but helped by: sending from your own domain with SPF, DKIM and DMARC set up; a clear sender name; a plain-text-friendly design; and sending only to people who expect your mail. |
 | **The app closed while sending** | Reopen it. Sending continues where it stopped. Anything interrupted mid-send is held as *Needs review*, so nobody gets a duplicate. |
 | **Restore failed** | Your current data was kept. The message says why: not a backup, damaged, or from a newer version. |
+| **"Licence server cannot be reached"** | Check the internet connection. If you signed in on this PC within the last 48 hours, the same key still works offline for a while. |
 | **Something else** | Settings → Diagnostics → **Open logs folder**, and include the latest `main-<date>.log` when asking for help. Logs never contain passwords. |
 
 **Where things are:** `%APPDATA%\Mail Studio Pro\` holds `data\` (database, safety copies), `assets\` (template images) and `logs\` (kept 14 days).

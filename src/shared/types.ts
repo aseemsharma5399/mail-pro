@@ -140,6 +140,19 @@ export interface LicenseStatus {
   maxDevices: number | null
   lastVerifiedAt: string | null
   message: string
+  /** Licence-key sign-in (enforced builds). */
+  locked: boolean
+  lockReason: 'sign_in' | 'session_ended' | 'deactivated' | 'expired' | 'other_pc' | null
+  /** Customer / label the key was issued to. */
+  label: string | null
+  endDate: string | null
+  /** When the current 24-hour sign-in ends (ISO). */
+  sessionExpiresAt: string | null
+  /** Signed in offline on the last good sign-in (server unreachable). */
+  offline: boolean
+  /** Campaigns may send (also while locked only because the 24 hours ended). */
+  sendingAllowed: boolean
+  pcName: string
 }
 
 export interface BackupResult {

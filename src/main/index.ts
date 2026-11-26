@@ -8,7 +8,7 @@ import { registerIpc } from './ipc'
 import { logger } from './logger'
 import { recordEvent } from './services/analytics'
 import { getSetting } from './services/settings'
-import { getInstallationId, verifyLicense } from './licensing'
+import { getInstallationId, initLicensing, stopLicensing } from './licensing'
 import { createMainWindow } from './window'
 import { runScreenshotHook } from './testing/screenshots'
 import { setSecretCodec } from './smtp/secrets'
@@ -74,7 +74,10 @@ if (!app.requestSingleInstanceLock()) {
     })
     registerIpc()
     getInstallationId()
-    void verifyLicense() // no-op in development mode; never blocks startup
+    // Licence-key sign-in (installed builds): the UI is told whenever the lock state changes.
+    initLicensing(() => {
+      for (const w of BrowserWindow.getAllWindows()) if (!w.isDestroyed()) w.webContents.send('license:changed')
+    })
 
     mainWindow = createMainWindow(getSetting('theme'))
     mainWindow.on('closed', () => (mainWindow = null))
@@ -108,6 +111,7 @@ if (!app.requestSingleInstanceLock()) {
   let quitting = false
   app.on('before-quit', (e) => {
     getPlacementTester()?.stop()
+    stopLicensing()
     const engine = getEngine()
     if (quitting || !engine) return
     e.preventDefault()

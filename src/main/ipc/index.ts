@@ -11,7 +11,7 @@ import { getDashboardSummary } from '../services/dashboard'
 import { getAllSettings, setSetting } from '../services/settings'
 import { recordEvent } from '../services/analytics'
 import { applyTitleBarTheme, applyThemeSource } from '../window'
-import { activateLicense, deactivateLicense, getLicenseStatus, verifyLicense } from '../licensing'
+import { getLicenseStatus, isUnlocked, signInWithKey, signOut, verifyLicense } from '../licensing'
 import type { SmtpAccountInput, SmtpSaveResult } from '@shared/smtp'
 import { createAccount, deleteAccount, listAccounts, updateAccount, ValidationError } from '../smtp/accounts'
 import { getDetails, sendTest, setEnabled, testAccount, testUnsaved } from '../smtp/service'
@@ -26,9 +26,16 @@ import { notifyQueueChanged } from '../sending/notify'
 const log = createLogger('ipc')
 
 /** Registers a handler that logs failures and passes a clean message to the renderer. */
+/** What still works while the app is locked (licence sign-in screen). */
+const ALLOWED_WHILE_LOCKED = new Set(['app:getInfo', 'app:openFolder', 'app:trackPage', 'settings:getAll', 'window:setTitleBarTheme', 'db:restoreResult'])
+
 export function handle<A extends unknown[], R>(channel: string, fn: (...args: A) => R | Promise<R>): void {
   ipcMain.handle(channel, async (_event, ...args) => {
     try {
+      // Locked (no valid licence sign-in): refuse everything except the sign-in itself.
+      if (!channel.startsWith('license:') && !ALLOWED_WHILE_LOCKED.has(channel) && !isUnlocked()) {
+        throw new UserError('Mail Studio Pro is locked. Sign in with your licence key.')
+      }
       return await fn(...(args as A))
     } catch (err) {
       if (err instanceof UserError) {
@@ -171,7 +178,7 @@ export function registerIpc(): void {
   registerInboxIpc(handle)
 
   handle('license:getStatus', () => getLicenseStatus())
-  handle('license:activate', (key: string) => activateLicense(key))
-  handle('license:deactivate', () => deactivateLicense())
+  handle('license:signIn', (key: string) => signInWithKey(String(key ?? '')))
+  handle('license:signOut', () => signOut())
   handle('license:verify', () => verifyLicense())
 }

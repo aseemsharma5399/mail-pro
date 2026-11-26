@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
-import type { RestoreOutcome } from '@shared/types'
+import type { LicenseStatus, RestoreOutcome } from '@shared/types'
 import { Sidebar } from './components/Sidebar'
 import { TopBar } from './components/TopBar'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -19,6 +19,7 @@ import { Campaigns } from './pages/campaigns/Campaigns'
 import { SendingQueue } from './pages/queue/SendingQueue'
 import { Reports } from './pages/reports/Reports'
 import { UsageAnalytics } from './pages/usage/UsageAnalytics'
+import { LoginScreen } from './pages/LoginScreen'
 
 const PAGE_KEY = 'msp.lastPage'
 
@@ -51,6 +52,20 @@ export function App() {
     setPage('designer')
   }
   const item = NAV_ITEMS.find((n) => n.id === page)!
+  // Licence sign-in: checked on start, on every change from the main process, and every 30 s
+  // (the 24-hour sign-in ends without an event).
+  const [license, setLicense] = useState<LicenseStatus | null>(null)
+  useEffect(() => {
+    const load = () => window.api.license.getStatus().then(setLicense).catch(() => undefined)
+    load()
+    const off = window.api.license.onChanged(load)
+    const t = setInterval(load, 30_000)
+    return () => {
+      off()
+      clearInterval(t)
+    }
+  }, [])
+  const locked = !!license?.enforced && license.locked
   // Shown once after the app restarted to apply a restore, on whichever page opens first.
   const [restored, setRestored] = useState<RestoreOutcome | null>(null)
   useEffect(() => {
@@ -71,6 +86,8 @@ export function App() {
       <Sidebar
         active={page}
         onNavigate={navigate}
+        license={license}
+        onLock={() => window.api.license.signOut().then(setLicense)}
       />
       <div className="main">
         <TopBar item={item} />
@@ -126,6 +143,12 @@ export function App() {
           </ErrorBoundary>
         </main>
       </div>
+      {/* Over the app, not instead of it: work in progress is still there after signing in again. */}
+      {locked && license && (
+        <div className="login-overlay" role="dialog" aria-modal="true">
+          <LoginScreen status={license} onSignedIn={setLicense} />
+        </div>
+      )}
     </div>
   )
 }

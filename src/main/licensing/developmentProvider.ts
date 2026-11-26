@@ -18,7 +18,15 @@ export class DevelopmentLicenseProvider implements LicenseProvider {
       expiresAt: null,
       maxDevices: null,
       lastVerifiedAt: null,
-      message: 'Licensing is disabled in this build. All features are available.'
+      message: 'Licensing is disabled in this build. All features are available.',
+      locked: false,
+      lockReason: null,
+      label: null,
+      endDate: null,
+      sessionExpiresAt: null,
+      offline: false,
+      sendingAllowed: true,
+      pcName: ''
     }
   }
 

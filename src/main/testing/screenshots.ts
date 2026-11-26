@@ -9,6 +9,7 @@ import { engineScenario } from './engineScenario'
 import { reportsScenario } from './reportsScenario'
 import { restoreScenario } from './restoreScenario'
 import { placementScenario } from './placementScenario'
+import { licenceScenario } from './licenceScenario'
 
 // Development/test hook only. Runs when MSP_SCREENSHOT_DIR is set:
 // captures the main screens in dark and light themes, restores the
@@ -50,7 +51,13 @@ export function runScreenshotHook(win: BrowserWindow): void {
       await wait(2000)
       const startTheme = await savedTheme(win)
       const smtpPort = process.env['MSP_E2E_SMTP_PORT']
-      if (smtpPort && !process.env['MSP_E2E_CAMPAIGNS'] && !process.env['MSP_E2E_ENGINE'] && !process.env['MSP_E2E_REPORTS'] && !process.env['MSP_E2E_RESTORE'] && !process.env['MSP_E2E_PLACEMENT']) await smtpScenario(win, dir, Number(smtpPort))
+      if (smtpPort && !process.env['MSP_E2E_CAMPAIGNS'] && !process.env['MSP_E2E_ENGINE'] && !process.env['MSP_E2E_REPORTS'] && !process.env['MSP_E2E_RESTORE'] && !process.env['MSP_E2E_PLACEMENT'] && !process.env['MSP_E2E_LICENCE']) await smtpScenario(win, dir, Number(smtpPort))
+      if (process.env['MSP_E2E_LICENCE']) {
+        win.setSize(1440, 1000)
+        await licenceScenario(win, dir, (name) => capture(win, dir, name))
+        app.quit()
+        return
+      }
       if (process.env['MSP_E2E_PLACEMENT']) {
         win.setSize(1440, 1000)
         await placementScenario(win, dir, (name) => capture(win, dir, name), (label) => nav(win, label))

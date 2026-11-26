@@ -205,9 +205,14 @@ const api = {
   },
   license: {
     getStatus: (): Promise<LicenseStatus> => ipcRenderer.invoke('license:getStatus'),
-    activate: (key: string): Promise<LicenseStatus> => ipcRenderer.invoke('license:activate', key),
-    deactivate: (): Promise<LicenseStatus> => ipcRenderer.invoke('license:deactivate'),
-    verify: (): Promise<LicenseStatus> => ipcRenderer.invoke('license:verify')
+    signIn: (key: string): Promise<LicenseStatus> => ipcRenderer.invoke('license:signIn', key),
+    signOut: (): Promise<LicenseStatus> => ipcRenderer.invoke('license:signOut'),
+    verify: (): Promise<LicenseStatus> => ipcRenderer.invoke('license:verify'),
+    onChanged: (cb: () => void): (() => void) => {
+      const l = () => cb()
+      ipcRenderer.on('license:changed', l)
+      return () => ipcRenderer.removeListener('license:changed', l)
+    }
   }
 }
 

@@ -408,29 +408,47 @@ export function SettingsPage() {
           </div>
         </Card>
 
-        <Card title="Licence" subtitle="Licensing is prepared but not enforced">
+        <Card title="Licence" subtitle={license?.enforced ? 'Signed in with your licence key' : 'Licence sign-in is off in this development build'}>
           {license && (
             <>
               <div className="license-state">
                 <ShieldCheck size={18} />
                 <div>
                   <div className="toggle-title">
-                    {license.mode === 'development' ? 'Development mode' : license.mode === 'licensed' ? 'Licensed' : 'Not activated'}
+                    {!license.enforced ? 'Development mode' : license.locked ? 'Locked' : license.label ?? 'Licensed'}
                   </div>
-                  <div className="muted small">{license.message}</div>
+                  <div className="muted small">
+                    {!license.enforced
+                      ? license.message
+                      : license.locked
+                        ? license.message
+                        : `${license.offline ? 'Signed in offline' : 'Signed in'} until ${license.sessionExpiresAt ? formatDateTime(license.sessionExpiresAt) : '—'}. You will be asked for your key again after that.`}
+                  </div>
                 </div>
               </div>
               <div className="kv">
-                <span>Provider</span>
-                <span>{license.providerName}</span>
-                <span>Enforced</span>
-                <span>{license.enforced ? 'Yes' : 'No'}</span>
+                {license.enforced && (
+                  <>
+                    <span>Licence</span>
+                    <span>{license.label ?? '—'} · one PC</span>
+                    <span>End date</span>
+                    <span>{license.endDate ?? 'None'}</span>
+                    <span>This PC</span>
+                    <span>{license.pcName || '—'}</span>
+                  </>
+                )}
                 <span>Installation ID</span>
                 <code>{license.installationId}</code>
               </div>
+              {license.enforced && !license.locked && (
+                <div className="btn-row">
+                  <button className="btn" onClick={() => window.api.license.signOut().then(setLicense)}>
+                    <KeyRound size={15} /> Lock now
+                  </button>
+                </div>
+              )}
               <p className="muted small">
-                <KeyRound size={12} /> Licence activation will be added in a future phase. Your SMTP accounts and campaign
-                data are never tied to licence status.
+                Your contacts, SMTP accounts and campaigns are never tied to the licence: they stay on this PC and can always be exported.
               </p>
             </>
           )}

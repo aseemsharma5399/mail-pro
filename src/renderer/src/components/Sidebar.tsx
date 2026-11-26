@@ -1,12 +1,15 @@
-import { Mail } from 'lucide-react'
+import { Lock, Mail } from 'lucide-react'
+import type { LicenseStatus } from '@shared/types'
 import { NAV_ITEMS, type NavItem, type PageId } from '../lib/nav'
 
 interface Props {
   active: PageId
   onNavigate: (page: PageId) => void
+  license?: LicenseStatus | null
+  onLock?: () => void
 }
 
-export function Sidebar({ active, onNavigate }: Props) {
+export function Sidebar({ active, onNavigate, license, onLock }: Props) {
   const sections = NAV_ITEMS.reduce<Record<string, NavItem[]>>((acc, item) => {
     ;(acc[item.section] ??= []).push(item)
     return acc
@@ -49,7 +52,25 @@ export function Sidebar({ active, onNavigate }: Props) {
       </nav>
 
       <div className="sidebar-footer">
-        <span className="dot dot-success" /> Local workspace · offline ready
+        {license?.enforced && !license.locked ? (
+          <div className="licence-line">
+            <span>
+              <span className={`dot ${license.offline ? 'dot-retryable' : 'dot-success'}`} /> {license.label ?? 'Licensed'}
+              <span className="muted small">
+                {' '}
+                · {license.offline ? 'offline until ' : 'signed in until '}
+                {license.sessionExpiresAt ? new Date(license.sessionExpiresAt).toLocaleString(undefined, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}
+              </span>
+            </span>
+            <button className="btn btn-sm btn-ghost" onClick={onLock} title="Lock now: the licence key is needed to continue">
+              <Lock size={13} /> Lock
+            </button>
+          </div>
+        ) : (
+          <>
+            <span className="dot dot-success" /> Local workspace · offline ready
+          </>
+        )}
       </div>
     </aside>
   )

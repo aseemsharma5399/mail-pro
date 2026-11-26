@@ -7,7 +7,7 @@ import { getSetting } from '../services/settings'
 import { addEvent, configForAccount, listAccounts, setStatus } from '../smtp/accounts'
 import { sendMessage } from '../smtp/transport'
 import { buildMessage, type SendSettings } from '../campaigns/message'
-import { getEngine } from '../sending/engine'
+import { getEngine, isSendingAllowed } from '../sending/engine'
 import { locateMessages, imapErrorMessage } from './imap'
 import { notifyQueueChanged } from '../sending/notify'
 import { imapConfigForSeed, recordSeedCheck } from './seeds'
@@ -490,7 +490,7 @@ export class PlacementTester {
   }
 
   private async sendDue() {
-    if (getSetting('sendingPaused')) return
+    if (getSetting('sendingPaused') || !isSendingAllowed()) return
     const db = getDb()
     // Only accounts that already delivered a real email of this campaign.
     const due = db

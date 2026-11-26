@@ -178,7 +178,7 @@ export class SendingEngine {
       if (Number(started.changes)) this.changed()
       this.finishCampaigns(now)
 
-      if (getSetting('sendingPaused')) return 0
+      if (getSetting('sendingPaused') || !sendingGate()) return 0
       let capacity = Math.min(Math.max(getSetting('maxConcurrentSends'), 1), 5) - this.inFlight.size
       if (capacity <= 0) return 0
 
@@ -565,6 +565,15 @@ function waitingNote(reasons: Record<number, string>): string {
 }
 
 let engine: SendingEngine | null = null
+
+/** Licence check: false stops all dispatching (a deactivated or expired key). Default: allowed. */
+let sendingGate: () => boolean = () => true
+export function setSendingGate(fn: () => boolean): void {
+  sendingGate = fn
+}
+export function isSendingAllowed(): boolean {
+  return sendingGate()
+}
 export function getEngine(): SendingEngine | null {
   return engine
 }
