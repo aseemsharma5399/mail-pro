@@ -52,7 +52,7 @@ Type a password of at least 12 characters twice. It is not shown, and only its b
 | `/etc/mailstudio-licence/config.php` | **SECRET:** database password, key pepper, signing key pair, admin password hash. **If it is lost, every issued key stops working.** Back it up. |
 | MySQL `mailstudio_licence` | Tables `licences`, `licence_events`, `failed_attempts`. User `mailstudio_licence` has rights to this database only |
 | `/etc/nginx/sites-available/licence.truefatburn.site` | Nginx site (HTTPS via certbot, auto-renewing). It uses the default PHP 8.3 FPM pool; truefatburn keeps its own |
-| `bin/backup.sh` | Encrypted backup of the database, config, code and Nginx site, readable with your existing `open-backup.sh` and backup key |
+| `bin/backup.sh` | Encrypted backup of the database, config, code and Nginx site. Runs nightly at 03:30 UTC (`/etc/cron.d/mailstudio-licence`), keeps 14 in `/var/backups/mailstudio-licence`. Encrypted with the same key as the truefatburn backups; download and open them on your PC with `D:\Backups\mailstudio-licence\pull-backup.sh` and `open-backup.sh` |
 
 The source is in `server/licence/` in this repository. API:
 - `POST /api/v1/login {key, pc_id, pc_name, app_version}` → `{ok, session, expires_at, label, end_date}`, or `{ok:false, error: invalid_key|deactivated|expired|other_pc|too_many_attempts, message}`

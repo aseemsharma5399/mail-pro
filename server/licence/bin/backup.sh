@@ -1,7 +1,8 @@
 #!/bin/bash
 # Encrypted backup of the Mail Studio Pro licence server: database, config (pepper + signing key) and code.
-# Same format and backup key as the truefatburn bundles (/etc/truefatburn/backup-public.pem), so the owner's
-# open-backup.sh on their PC opens it with the same private key. Run by cron nightly; keeps the newest 14.
+# Encrypted with the same backup key as the truefatburn bundles (/etc/truefatburn/backup-public.pem): only the
+# owner's private key opens it (D:/Backups/mailstudio-licence/open-backup.sh). Run by cron nightly; keeps 14.
+# Files are root:admin 640, like the truefatburn bundles, so the owner's PC can download them as 'admin'.
 #   sudo /var/www/mailstudio-licence/bin/backup.sh
 set -euo pipefail
 umask 077
@@ -36,5 +37,8 @@ openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass file:"$W/key.txt" -in 
 openssl pkeyutl -encrypt -pubin -inkey "$PUB" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -in "$W/key.txt" -out "$W/key.enc"
 tar cf "$OUT/$NAME.tfbk" -C "$W" payload.tar.enc key.enc
 ( cd "$OUT" && sha256sum "$NAME.tfbk" > "$NAME.tfbk.sha256" )
+chgrp admin "$OUT" "$OUT/$NAME.tfbk" "$OUT/$NAME.tfbk.sha256"
+chmod 750 "$OUT"
+chmod 640 "$OUT/$NAME.tfbk" "$OUT/$NAME.tfbk.sha256"
 ls -1t "$OUT"/mailstudio-licence-backup-*.tfbk | tail -n +$((KEEP + 1)) | while read -r f; do rm -f "$f" "$f.sha256"; done
 echo "$(date -u '+%F %T') licence backup: $OUT/$NAME.tfbk ($(du -h "$OUT/$NAME.tfbk" | cut -f1))"
